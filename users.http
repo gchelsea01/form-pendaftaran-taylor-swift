@@ -1,0 +1,39 @@
+### Practice Routing - Uji REST API /api/users
+### Jalankan server: node server.js
+
+@baseUrl = http://localhost:3000
+@id = 5
+
+### Cek server hidup
+GET {{baseUrl}}/
+
+### CREATE - Tambah user
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+    "name": "Chelsea Lu",
+    "email": "chelsea@example.com",
+    "password": "password123"
+}
+
+### READ ALL - Semua users
+GET {{baseUrl}}/api/users
+
+### READ ONE - User berdasarkan ID
+GET {{baseUrl}}/api/users/{{id}}
+
+### UPDATE - Ubah data user
+PUT http://localhost:3000/api/users/1
+Content-Type: application/json
+
+{
+    "name": "Budi Santoso Updated",
+    "email": "budi.updated@example.com"
+}
+
+### DELETE - Hapus user
+DELETE {{baseUrl}}/api/users/{{id}}
+
+### Uji error - ID tidak ada (harus 404)
+GET {{baseUrl}}/api/users/999999

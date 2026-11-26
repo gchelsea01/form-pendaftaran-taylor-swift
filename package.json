@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "start": "node server.js"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
@@ -15,5 +16,62 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
-    }
+    },
+    "name": "form-pendaftaran-taylor-swift",
+    "version": "1.0.0",
+    "description": "A fan-made Laravel demo for concert ticket registration. This is a fictional simulation and is not an official Taylor Swift website or a valid concert ticket.",
+    "main": "server.js",
+    "directories": {
+        "test": "tests"
+    },
+    "dependencies": {
+        "@supabase/supabase-js": "^2.119.2",
+        "ansi-regex": "^6.5.0",
+        "chalk": "^5.6.2",
+        "cliui": "^9.0.1",
+        "cors": "^2.8.6",
+        "detect-libc": "^2.1.2",
+        "dotenv": "^18.0.10",
+        "emoji-regex": "^10.6.0",
+        "enhanced-resolve": "^5.26.1",
+        "escalade": "^3.2.0",
+        "express": "^5.3.0",
+        "fdir": "^6.5.0",
+        "get-caller-file": "^2.0.5",
+        "get-east-asian-width": "^1.7.0",
+        "graceful-fs": "^4.2.11",
+        "jiti": "^2.7.0",
+        "lightningcss": "^1.33.0",
+        "lightningcss-win32-x64-msvc": "^1.33.0",
+        "magic-string": "^1.4.5",
+        "nanoid": "^3.3.20",
+        "picocolors": "^1.1.1",
+        "picomatch": "^4.0.7",
+        "postcss": "^8.5.32",
+        "rolldown": "^1.2.16",
+        "rxjs": "^7.8.2",
+        "shell-quote": "^1.12.0",
+        "source-map-js": "^1.2.2",
+        "strip-ansi": "^7.2.0",
+        "supports-color": "^10.2.2",
+        "tapable": "^2.3.3",
+        "tinyglobby": "^0.2.17",
+        "tree-kill": "^1.2.2",
+        "tslib": "^2.9.1",
+        "vite-plugin-full-reload": "^1.2.0",
+        "y18n": "^5.0.8",
+        "yargs": "^18.0.0",
+        "yargs-parser": "^22.0.0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Grcllch02/form-pendaftaran-taylor-swift.git"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "bugs": {
+        "url": "https://github.com/Grcllch02/form-pendaftaran-taylor-swift/issues"
+    },
+    "homepage": "https://github.com/Grcllch02/form-pendaftaran-taylor-swift#readme"
 }
