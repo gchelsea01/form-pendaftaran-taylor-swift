@@ -32,9 +32,8 @@ class ConcertRegistrationTest extends TestCase
             ->assertSee('Rp 4.500.000');
     }
 
-    public function test_guest_can_register_for_tickets_and_receives_a_booking_code(): void
+    private function fakeAuthenticatedSupabaseUser(): void
     {
-        Mail::fake();
         Http::fake([
             '*/auth/v1/user' => Http::response([
                 'id' => '11111111-1111-4111-8111-111111111111',
@@ -42,6 +41,12 @@ class ConcertRegistrationTest extends TestCase
                 'user_metadata' => ['full_name' => 'Taylor Fan'],
             ], 200),
         ]);
+    }
+
+    public function test_guest_can_register_for_tickets_and_receives_a_booking_code(): void
+    {
+        Mail::fake();
+        $this->fakeAuthenticatedSupabaseUser();
 
         $ticketType = ConcertTicketType::query()->where('slug', 'cat-1')->firstOrFail();
 
@@ -85,18 +90,11 @@ class ConcertRegistrationTest extends TestCase
 
     public function test_registration_rejects_missing_consent_and_invalid_ticket_quantity(): void
     {
-        Http::fake([
-            '*/auth/v1/user' => Http::response([
-                'id' => '11111111-1111-4111-8111-111111111111',
-                'email' => 'fan@example.com',
-            ], 200),
-        ]);
+        $this->fakeAuthenticatedSupabaseUser();
 
         $response = $this->from('/')
             ->post(route('concert.register'), [
                 'supabase_access_token' => 'valid-supabase-jwt',
-                'name' => 'Taylor Fan',
-                'email' => 'fan@example.com',
                 'phone' => '+62 812 3456 7890',
                 'ticket_type' => 'cat-1',
                 'quantity' => 5,
@@ -109,12 +107,7 @@ class ConcertRegistrationTest extends TestCase
 
     public function test_registration_cannot_exceed_remaining_ticket_quota(): void
     {
-        Http::fake([
-            '*/auth/v1/user' => Http::response([
-                'id' => '11111111-1111-4111-8111-111111111111',
-                'email' => 'fan@example.com',
-            ], 200),
-        ]);
+        $this->fakeAuthenticatedSupabaseUser();
 
         $ticketType = ConcertTicketType::query()->where('slug', 'front-row')->firstOrFail();
         $ticketType->update(['sold' => $ticketType->quota - 1]);
@@ -122,8 +115,6 @@ class ConcertRegistrationTest extends TestCase
         $response = $this->from('/')
             ->post(route('concert.register'), [
                 'supabase_access_token' => 'valid-supabase-jwt',
-                'name' => 'Taylor Fan',
-                'email' => 'fan@example.com',
                 'phone' => '+62 812 3456 7890',
                 'ticket_type' => $ticketType->slug,
                 'quantity' => 2,
@@ -145,8 +136,6 @@ class ConcertRegistrationTest extends TestCase
         $response = $this->from('/')
             ->post(route('concert.register'), [
                 'supabase_access_token' => 'invalid-jwt',
-                'name' => 'Taylor Fan',
-                'email' => 'fan@example.com',
                 'phone' => '+62 812 3456 7890',
                 'ticket_type' => 'cat-1',
                 'quantity' => 1,
