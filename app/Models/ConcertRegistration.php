@@ -9,6 +9,7 @@ class ConcertRegistration extends Model
 {
     protected $fillable = [
         'booking_code',
+        'supabase_user_id',
         'name',
         'email',
         'phone',

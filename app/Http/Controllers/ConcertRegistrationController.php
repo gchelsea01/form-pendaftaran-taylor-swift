@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\RegistrationEmail;
 use App\Models\ConcertRegistration;
 use App\Models\ConcertTicketType;
+use App\Services\SupabaseAuthService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,11 +23,31 @@ class ConcertRegistrationController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, SupabaseAuthService $supabaseAuth): RedirectResponse
     {
+        $supabaseUser = $supabaseAuth->verifyAccessToken($request->input('supabase_access_token'));
+
+        if ($supabaseUser === null) {
+            throw ValidationException::withMessages([
+                'auth' => 'Silakan masuk menggunakan akun Supabase Anda terlebih dahulu sebelum mendaftar tiket.',
+            ]);
+        }
+
+        $accountEmail = (string) ($supabaseUser['email'] ?? '');
+        $metadata = is_array($supabaseUser['user_metadata'] ?? null) ? $supabaseUser['user_metadata'] : [];
+        $accountName = trim((string) ($metadata['full_name'] ?? $metadata['name'] ?? ''));
+
+        if ($accountName === '' && $accountEmail !== '') {
+            $accountName = Str::before($accountEmail, '@');
+        }
+
+        if ($accountEmail === '') {
+            throw ValidationException::withMessages([
+                'auth' => 'Akun Supabase Anda tidak memiliki alamat email yang valid.',
+            ]);
+        }
+
         $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:100'],
-            'email' => ['required', 'email', 'max:255'],
             'phone' => ['required', 'string', 'regex:/^\+?[0-9\s().-]{8,20}$/'],
             'ticket_type' => ['required', 'string', 'exists:concert_ticket_types,slug'],
             'quantity' => ['required', 'integer', 'between:1,4'],
@@ -37,7 +58,7 @@ class ConcertRegistrationController extends Controller
             'terms.accepted' => 'Persetujuan syarat pendaftaran wajib dicentang.',
         ]);
 
-        $booking = DB::transaction(function () use ($validated): array {
+        $booking = DB::transaction(function () use ($validated, $supabaseUser, $accountName, $accountEmail): array {
             $ticketType = ConcertTicketType::query()
                 ->where('slug', $validated['ticket_type'])
                 ->firstOrFail();
@@ -56,8 +77,9 @@ class ConcertRegistrationController extends Controller
 
             $registration = ConcertRegistration::query()->create([
                 'booking_code' => Str::upper(Str::random(12)),
-                'name' => $validated['name'],
-                'email' => $validated['email'],
+                'supabase_user_id' => $supabaseUser['id'],
+                'name' => $accountName,
+                'email' => $accountEmail,
                 'phone' => $validated['phone'],
                 'ticket_type_id' => $ticketType->id,
                 'quantity' => $quantity,
@@ -73,7 +95,7 @@ class ConcertRegistrationController extends Controller
             ];
         });
 
-        Mail::to($validated['email'])->send(new RegistrationEmail(
+        Mail::to($accountEmail)->send(new RegistrationEmail(
             userName: $booking['name'],
             ticketName: $booking['ticket'],
             ticketQuantity: $booking['quantity'],

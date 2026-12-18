@@ -18,11 +18,71 @@
     </div>
 
     <header class="site-header">
-        <a class="brand" href="{{ route('concert.index') }}" aria-label="The Eras Night beranda">
-            <span class="brand-star">✳</span>
-            <span>the eras <em>night</em></span>
-        </a>
-        <a class="header-link" href="#daftar">Daftar tiket <span aria-hidden="true">↗</span></a>
+        <div class="site-header-inner">
+            <a class="brand" href="{{ route('concert.index') }}" aria-label="The Eras Night beranda">
+                <span class="brand-star">✳</span>
+                <span>the eras <em>night</em></span>
+            </a>
+
+            <div class="header-actions">
+                <a class="header-link" href="#daftar">Daftar tiket <span aria-hidden="true">↗</span></a>
+
+                <div class="profile-menu" id="profile-menu">
+                    <button
+                        type="button"
+                        class="profile-trigger"
+                        id="profile-trigger"
+                        aria-expanded="false"
+                        aria-controls="profile-dropdown"
+                    >
+                        <span class="profile-label" id="profile-label">Masuk / Daftar</span>
+                        <span class="profile-caret" aria-hidden="true">▾</span>
+                    </button>
+
+                    <div class="profile-dropdown" id="profile-dropdown" hidden>
+                        <div id="auth-logged-out">
+                            <div class="auth-dropdown-head">
+                                <strong>Akun Supabase</strong>
+                                <p>Masuk atau daftar akun untuk membeli tiket.</p>
+                            </div>
+
+                            <div class="auth-tabs" role="tablist" aria-label="Mode autentikasi">
+                                <button type="button" class="auth-tab is-active" data-auth-mode="signin" aria-selected="true">Masuk</button>
+                                <button type="button" class="auth-tab" data-auth-mode="signup" aria-selected="false">Daftar Akun</button>
+                            </div>
+
+                            <div class="auth-dropdown-fields">
+                                <div class="field" id="auth-name-field" hidden>
+                                    <label for="auth-name">Nama lengkap</label>
+                                    <input id="auth-name" type="text" placeholder="Nama sesuai identitas" autocomplete="name" maxlength="100">
+                                </div>
+                                <div class="field">
+                                    <label for="auth-email">Email akun</label>
+                                    <input id="auth-email" type="email" placeholder="nama@email.com" autocomplete="email" maxlength="255">
+                                </div>
+                                <div class="field">
+                                    <label for="auth-password">Password</label>
+                                    <input id="auth-password" type="password" placeholder="Minimal 6 karakter" autocomplete="current-password" minlength="6">
+                                </div>
+                            </div>
+
+                            <button type="button" class="button auth-submit-btn" id="auth-submit-btn">Masuk dengan Supabase</button>
+                            <p class="auth-feedback" id="auth-feedback" role="status" aria-live="polite"></p>
+                        </div>
+
+                        <div class="auth-logged-in" id="auth-logged-in" hidden>
+                            <div class="auth-logged-in-info">
+                                <div>
+                                    <p class="success-eyebrow">Akun aktif</p>
+                                    <strong id="auth-user-email"></strong>
+                                </div>
+                            </div>
+                            <button type="button" class="button auth-logout-btn" id="auth-logout-btn">Keluar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </header>
 
     <main>
@@ -84,6 +144,18 @@
                 </section>
             @endif
 
+            @error('auth')
+                <div class="auth-error-banner" role="alert">{{ $message }}</div>
+            @enderror
+
+            <div class="auth-guard-notice" id="auth-guard-notice" role="alert" hidden>
+                <div>
+                    <strong>Login atau daftar akun terlebih dahulu</strong>
+                    <p>Anda harus masuk dengan akun Supabase sebelum dapat membeli tiket. Klik tombol di samping atau ikon profil di kanan atas.</p>
+                </div>
+                <button type="button" class="button auth-guard-btn" id="open-profile-auth-btn">Masuk / Daftar</button>
+            </div>
+
             <form
                 action="{{ route('concert.register') }}"
                 method="POST"
@@ -94,6 +166,7 @@
                 data-supabase-key="{{ config('services.supabase.key') }}"
             >
                 @csrf
+                <input type="hidden" name="supabase_access_token" id="supabase_access_token" value="">
                 <div class="ticket-grid">
                     @foreach ($ticketTypes as $ticketType)
                         @php($remaining = max(0, $ticketType->quota - $ticketType->sold))
@@ -130,20 +203,10 @@
                     <div class="form-panel">
                         <div class="form-heading">
                             <span class="form-step">01</span>
-                            <div><h3>Detail pendaftaran</h3><p>Isi data sesuai identitas untuk konfirmasi.</p></div>
+                            <div><h3>Detail pendaftaran</h3><p>Nama dan email otomatis menggunakan akun Supabase Anda.</p></div>
                         </div>
 
                         <div class="field-grid">
-                            <div class="field">
-                                <label for="name">Nama lengkap</label>
-                                <input id="name" name="name" type="text" value="{{ old('name') }}" placeholder="Nama sesuai identitas" autocomplete="name" required maxlength="100">
-                                @error('name')<span class="field-error">{{ $message }}</span>@enderror
-                            </div>
-                            <div class="field">
-                                <label for="email">Alamat email</label>
-                                <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="nama@email.com" autocomplete="email" required maxlength="255">
-                                @error('email')<span class="field-error">{{ $message }}</span>@enderror
-                            </div>
                             <div class="field">
                                 <label for="phone">Nomor telepon</label>
                                 <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" placeholder="+62 812 3456 7890" autocomplete="tel" required>
