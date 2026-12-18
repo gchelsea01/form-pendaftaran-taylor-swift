@@ -14,6 +14,14 @@ class ConcertRegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config()->set('services.supabase.url', 'https://example.supabase.co');
+        config()->set('services.supabase.key', 'test-publishable-key');
+    }
+
     public function test_registration_page_displays_ticket_categories_and_simulation_notice(): void
     {
         $response = $this->get('/');
