@@ -208,14 +208,18 @@ authTabs.forEach((tab) => {
             authPasswordInput.autocomplete = authMode === 'signup' ? 'new-password' : 'current-password';
         }
         if (authSubmitBtn) {
-            authSubmitBtn.textContent = authMode === 'signup' ? 'Buat Akun Supabase' : 'Masuk dengan Supabase';
+            authSubmitBtn.textContent = authMode === 'signup' ? 'Buat Akun' : 'Masuk';
         }
         setAuthFeedback('');
     });
 });
 
-if (authSubmitBtn && supabaseClient) {
+if (authSubmitBtn) {
     authSubmitBtn.addEventListener('click', async () => {
+        if (!supabaseClient) {
+            setAuthFeedback('Konfigurasi SUPABASE_URL dan SUPABASE_KEY belum diatur di server.', 'is-error');
+            return;
+        }
         const email = authEmailInput?.value.trim() || '';
         const password = authPasswordInput?.value || '';
         const fullName = authNameInput?.value.trim() || '';

@@ -66,7 +66,7 @@
                                 </div>
                             </div>
 
-                            <button type="button" class="button auth-submit-btn" id="auth-submit-btn">Masuk dengan Supabase</button>
+                            <button type="button" class="button auth-submit-btn" id="auth-submit-btn">Masuk</button>
                             <p class="auth-feedback" id="auth-feedback" role="status" aria-live="polite"></p>
                         </div>
 
