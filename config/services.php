@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'realtime' => [
+        'url' => env('REALTIME_SERVER_URL', 'http://localhost:3000'),
+    ],
+
+    'supabase' => [
+        'url' => env('SUPABASE_URL'),
+        'key' => env('SUPABASE_KEY'),
+    ],
+
 ];

@@ -84,7 +84,15 @@
                 </section>
             @endif
 
-            <form action="{{ route('concert.register') }}" method="POST" id="registration-form">
+            <form
+                action="{{ route('concert.register') }}"
+                method="POST"
+                id="registration-form"
+                data-has-errors="{{ $errors->any() ? 'true' : 'false' }}"
+                data-realtime-url="{{ config('services.realtime.url') }}"
+                data-supabase-url="{{ config('services.supabase.url') }}"
+                data-supabase-key="{{ config('services.supabase.key') }}"
+            >
                 @csrf
                 <div class="ticket-grid">
                     @foreach ($ticketTypes as $ticketType)
@@ -185,34 +193,7 @@
         <span>MADE WITH <span class="footer-heart">♡</span> FOR THE MUSIC</span>
     </footer>
 
-    <script>
-        const ticketInputs = document.querySelectorAll('input[name="ticket_type"]');
-        const quantityInput = document.querySelector('#quantity');
-        const summaryTicket = document.querySelector('#summary-ticket');
-        const summaryQuantity = document.querySelector('#summary-quantity');
-        const summaryTotal = document.querySelector('#summary-total');
-        const rupiah = new Intl.NumberFormat('id-ID');
-
-        function updateSummary() {
-            const selected = document.querySelector('input[name="ticket_type"]:checked');
-            if (!selected) return;
-
-            const quantity = Number(quantityInput.value);
-            summaryTicket.textContent = selected.dataset.name;
-            summaryQuantity.textContent = `${quantity} tiket`;
-            summaryTotal.textContent = `Rp ${rupiah.format(Number(selected.dataset.price) * quantity)}`;
-
-            document.querySelectorAll('.ticket-card').forEach((card) => card.classList.remove('is-selected'));
-            selected.closest('.ticket-card').classList.add('is-selected');
-        }
-
-        ticketInputs.forEach((input) => input.addEventListener('change', updateSummary));
-        quantityInput.addEventListener('change', updateSummary);
-        updateSummary();
-
-        @if ($errors->any())
-            document.querySelector('#daftar').scrollIntoView({ behavior: 'smooth' });
-        @endif
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="{{ asset('js/script.js') }}" defer></script>
 </body>
 </html>
