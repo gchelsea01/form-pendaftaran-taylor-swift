@@ -248,7 +248,7 @@ if (authSubmitBtn) {
                     if (msg.includes('already registered')) {
                         setAuthFeedback('Email sudah terdaftar. Silakan masuk menggunakan tab Masuk.', 'is-error');
                     } else if (msg.includes('rate limit')) {
-                        setAuthFeedback('Batas pengiriman email Supabase tercapai (maksimal 2 email/jam pada layanan bawaan). Tunggu sekitar 1 jam atau aktifkan Custom SMTP / matikan Confirm Email di Supabase Dashboard.', 'is-error');
+                        setAuthFeedback('Batas pengiriman email Supabase tercapai (maksimal 2 email/jam pada layanan bawaan) tolong tunggu 1 jam.', 'is-error');
                     } else {
                         setAuthFeedback(error.message, 'is-error');
                     }

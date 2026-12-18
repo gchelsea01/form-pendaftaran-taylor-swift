@@ -42,7 +42,7 @@
                     <div class="profile-dropdown" id="profile-dropdown" hidden>
                         <div id="auth-logged-out">
                             <div class="auth-dropdown-head">
-                                <strong>Akun Supabase</strong>
+                                <strong>Akun</strong>
                                 <p>Masuk atau daftar akun untuk membeli tiket.</p>
                             </div>
 
